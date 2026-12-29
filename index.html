@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#09090d">
+<title>BezoneX Pro • Host by bezoneX</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
+body{background:#09090d;color:#fff;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+#homeScreen{flex:1;display:flex;flex-direction:column;padding:18px;overflow-y:auto;background:radial-gradient(circle at top,#1a1a2e 0%,#09090d 65%)}
+.brand-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-box{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#00f2fe,#fe2c55);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+.pro-badge{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;margin-left:6px}
+.host-tag{font-size:11px;color:#9ca3af;margin-top:2px}
+.new-proj-btn{width:100%;height:125px;border-radius:18px;background:linear-gradient(135deg,#00f2fe 0%,#4facfe 50%,#fe2c55 100%);color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,242,254,.25)}
+.plus-circle{width:42px;height:42px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.feat-card{background:#151520;border:1px solid #232334;border-radius:12px;padding:10px 4px;text-align:center;font-size:11px;color:#d1d5db;cursor:pointer}
+.feat-card span{display:block;font-size:18px;margin-bottom:4px}
+.sec-title{font-size:14px;font-weight:700;margin:6px 0 10px;color:#e5e7eb}
+.tpl-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.tpl-card{min-width:110px;height:140px;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:700;font-size:11px;cursor:pointer}
+#editorScreen{display:none;flex:1;flex-direction:column;height:100dvh;background:#09090d}
+.top-bar{height:46px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#101018;border-bottom:1px solid #1f1f2e}
+.icon-btn{background:#1b1b28;border:none;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.export-btn{background:linear-gradient(90deg,#00f2fe,#4facfe);color:#000;border:none;padding:6px 14px;border-radius:18px;font-weight:800;font-size:12px;cursor:pointer}
+.canvas-area{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#050508;padding:6px;min-height:160px}
+canvas{max-width:100%;max-height:100%;border-radius:8px;touch-action:none}
+.play-bar{display:flex;align-items:center;gap:10px;padding:4px 12px;background:#101018}
+.play-btn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;width:28px}
+.time-txt{font-size:11px;color:#9ca3af;min-width:80px}
+input[type=range]{flex:1;accent-color:#00f2fe;height:4px}
+.tl-wrap{position:relative;background:#0d0d15;border-top:1px solid #1f1f2e;border-bottom:1px solid #1f1f2e;padding:6px 10px;touch-action:none;cursor:pointer}
+.tl-ruler{display:flex;justify-content:space-between;font-size:9px;color:#6b7280;margin-bottom:4px}
+.tl-tracks{display:flex;flex-direction:column;gap:3px}
+.tl-track{position:relative;height:28px;background:#161622;border-radius:6px;overflow:hidden}
+.tl-sub{height:18px}
+.tl-clip{position:absolute;top:0;bottom:0;left:0;width:100%;background:linear-gradient(90deg,#1e3a5f,#0e7490);border:1.5px solid #00f2fe;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden}
+.tl-txt-clip{background:#5b21b6;border-color:#c084fc}
+.tl-aud-clip{background:#065f46;border-color:#34d399}
+.tl-head{position:absolute;top:2px;bottom:2px;left:0%;width:2px;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none}
+.tl-head::before{content:'';position:absolute;top:0;left:-4px;width:10px;height:10px;border-radius:50%;background:#00f2fe}
+.panel-box{min-height:88px;max-height:115px;background:#12121c;padding:8px 12px;overflow-y:auto}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}
+.chip{background:#1e1e2d;color:#d1d5db;border:1px solid #2b2b40;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
+.chip.active{background:#00f2fe;color:#000;border-color:#00f2fe;font-weight:800}
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:#cbd5e1}
+.ctrl-row span{width:70px}
+.dock{display:flex;overflow-x:auto;background:#0c0c14;border-top:1px solid #1f1f2e;padding:4px}
+.dock-btn{min-width:60px;background:none;border:none;color:#9ca3af;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:4px 2px;cursor:pointer}
+.dock-btn.active{color:#00f2fe;font-weight:700}
+.dock-btn i{font-style:normal;font-size:17px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.modal-card{width:100%;max-width:320px;background:#151520;border:1px solid #2b2b40;border-radius:14px;padding:16px}
+.modal-inp{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#09090d;color:#fff;font-size:14px;margin:10px 0;outline:none}
+.prog-bg{width:80%;height:8px;background:#222;border-radius:8px;margin:12px 0;overflow:hidden}
+#progFill{width:0%;height:100%;background:linear-gradient(90deg,#00f2fe,#fe2c55)}
+.hidden-media{position:fixed;left:-9999px;top:0;width:4px;height:4px;opacity:.01;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div id="homeScreen">
+  <div class="brand-bar">
+    <div class="logo-wrap">
+      <div class="logo-box">B</div>
+      <div>
+        <div style="font-size:18px;font-weight:800">BezoneX <span class="pro-badge">PRO</span></div>
+        <div class="host-tag">Host by :- bezoneX</div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#00f2fe;border:1px solid #00f2fe44;padding:4px 8px;border-radius:16px">No Watermark</div>
+  </div>
+
+  <label for="vidInput" class="new-proj-btn" onclick="pendingPreset=null">
+    <div class="plus-circle">+</div>
+    <div>New Project</div>
+    <div style="font-size:10px;font-weight:600;opacity:.8">Tap to pick video from Gallery</div>
+  </label>
+  <input type="file" id="vidInput" accept="video/*,.mp4,.mov,.webm,.mkv,.3gp" style="display:none">
+  <input type="file" id="audInput" accept="audio/*,.mp3,.m4a,.wav" style="display:none">
+
+  <div class="feat-grid">
+    <label for="vidInput" class="feat-card" onclick="pendingPreset=null"><span>✂️</span>Pro Trim</label>
+    <label for="vidInput" class="feat-card" onclick="pendingPreset=null"><span>⚡</span>FX & Glitch</label>
+    <label for="vidInput" class="feat-card" onclick="pendingPreset=null"><span>🎨</span>Pro Filters</label>
+    <label for="vidInput" class="feat-card" onclick="pendingPreset=null"><span>🎵</span>Beat Audio</label>
+  </div>
+
+  <div class="sec-title">🔥 Pro Presets (Host by :- bezoneX)</div>
+  <div class="tpl-row">
+    <label for="vidInput" class="tpl-card" style="background:linear-gradient(160deg,#7928ca,#ff0080)" onclick="pendingPreset={f:'Cyber',x:'glitch'}">⚡ Cyber Glitch Reel</label>
+    <label for="vidInput" class="tpl-card" style="background:linear-gradient(160deg,#f59e0b,#ef4444)" onclick="pendingPreset={f:'Warm',x:'shake'}">🔥 Shake Beat Edit</label>
+    <label for="vidInput" class="tpl-card" style="background:linear-gradient(160deg,#10b981,#047857)" onclick="pendingPreset={f:'Cinema',x:'cinema'}">🎬 Cinematic 4K</label>
+    <label for="vidInput" class="tpl-card" style="background:linear-gradient(160deg,#3b82f6,#1d4ed8)" onclick="pendingPreset={f:'Cold',x:'zoom'}">💎 Slow-Mo Zoom</label>
+  </div>
+  <div style="margin-top:auto;text-align:center;padding-top:14px;font-size:10px;color:#6b7280">BezoneX Pro Studio • Official Host by :- bezoneX</div>
+</div>
+<div id="editorScreen">
+  <div class="top-bar">
+    <button class="icon-btn" onclick="goHome()">← Home</button>
+    <div style="text-align:center">
+      <div style="font-size:12px;font-weight:800">BezoneX <span style="color:#00f2fe">PRO</span></div>
+      <div style="font-size:9px;color:#9ca3af">Host by :- bezoneX • 1080p</div>
+    </div>
+    <button class="export-btn" onclick="exportVideo()">Export ⬆</button>
+  </div>
+
+  <div class="canvas-area">
+    <canvas id="cv" width="720" height="1280"></canvas>
+  </div>
+
+  <div class="play-bar">
+    <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+    <div class="time-txt" id="timeTxt">00:00 / 00:00</div>
+    <input type="range" id="seekBar" min="0" max="10" step="0.05" value="0">
+  </div>
+
+  <div class="tl-wrap" id="tlWrap">
+    <div class="tl-ruler" id="tlRuler"><span>00:00</span><span>Timeline</span><span>00:00</span></div>
+    <div class="tl-tracks">
+      <div class="tl-track">
+        <div class="tl-clip" id="vidClipBar"><span id="clipLabel">🎬 Video</span></div>
+      </div>
+      <div class="tl-track tl-sub" id="txtTrackBar" style="display:none">
+        <div class="tl-clip tl-txt-clip" id="txtClipLabel">🔤 Text / Stickers</div>
+      </div>
+      <div class="tl-track tl-sub" id="audTrackBar" style="display:none">
+        <div class="tl-clip tl-aud-clip" id="audClipLabel">🎵 Music</div>
+      </div>
+    </div>
+    <div class="tl-head" id="tlHead"></div>
+  </div>
+
+  <div class="panel-box" id="toolPanel"></div>
+
+  <div class="dock">
+    <button class="dock-btn active" onclick="openTab('trim',this)"><i>✂️</i>Trim</button>
+    <button class="dock-btn" onclick="openTab('ratio',this)"><i>📐</i>Ratio</button>
+    <button class="dock-btn" onclick="openTab('speed',this)"><i>⏩</i>Speed</button>
+    <button class="dock-btn" onclick="openTab('fx',this)"><i>⚡</i>Pro FX</button>
+    <button class="dock-btn" onclick="openTab('filter',this)"><i>🌈</i>Filters</button>
+    <button class="dock-btn" onclick="openTab('adjust',this)"><i>🎚️</i>Adjust</button>
+    <button class="dock-btn" onclick="openTab('text',this)"><i>🔤</i>Text</button>
+    <button class="dock-btn" onclick="openTab('sticker',this)"><i>😎</i>Stickers</button>
+    <button class="dock-btn" onclick="openTab('audio',this)"><i>🎵</i>Music</button>
+  </div>
+</div>
+
+<div class="modal" id="textModal">
+  <div class="modal-card">
+    <div style="font-weight:800;font-size:15px">Add Video Text</div>
+    <input type="text" id="textInp" class="modal-inp" placeholder="Yahan likho...">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="icon-btn" onclick="closeTextModal()">Cancel</button>
+      <button class="export-btn" onclick="confirmAddText()">Add Text</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="expModal">
+  <div style="font-size:18px;font-weight:800">Exporting HD Video...</div>
+  <div style="font-size:11px;color:#00f2fe;margin-top:4px">Host by :- bezoneX • Zero Watermark</div>
+  <div class="prog-bg"><div id="progFill"></div></div>
+  <div id="progTxt" style="font-size:13px;font-weight:700">0%</div>
+  <div style="font-size:10px;color:#9ca3af;margin-top:8px">Video save ho raha hai, kripya ruko...</div>
+</div>
+
+<video id="vid" class="hidden-media" playsinline webkit-playsinline preload="auto"></video>
+<audio id="bgm" class="hidden-media" preload="auto"></audio>
+
+<script>
+const vid = document.getElementById('vid'), bgm = document.getElementById('bgm');
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const seekBar = document.getElementById('seekBar'), timeTxt = document.getElementById('timeTxt');
+const playBtn = document.getElementById('playBtn'), panel = document.getElementById('toolPanel');
+const tlWrap = document.getElementById('tlWrap'), tlHead = document.getElementById('tlHead'), vidClipBar = document.getElementById('vidClipBar');
+
+let editorActive = false, loopRunning = false, pendingPreset = null, currentVidUrl = null;
+let S = {
+  fileName:'Video', loaded:false, dur:10, start:0, end:10, speed:1, rot:0, flip:false, zoom:1,
+  ratio:'9:16', fillMode:false, fx:'none', filter:'Normal', bri:100, con:100, sat:100,
+  vidVol:1, bgmVol:0.8, bgmName:'', items:[], sel:-1, dragging:false
+};
+
+const FILTERS = {
+  Normal:'', Vivid:'saturate(155%) contrast(112%)', Cyber:'hue-rotate(18deg) saturate(175%) contrast(120%)',
+  Warm:'sepia(35%) saturate(140%) brightness(105%)', Cold:'hue-rotate(190deg) saturate(120%)',
+  BW:'grayscale(100%) contrast(125%)', Vintage:'sepia(55%) contrast(95%) brightness(95%)',
+  Cinema:'contrast(130%) saturate(85%) brightness(95%)'
+};
+
+const vidInput = document.getElementById('vidInput');
+vidInput.onclick = function(){ this.value = ''; };
+vidInput.onchange = e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  if(currentVidUrl) URL.revokeObjectURL(currentVidUrl);
+  currentVidUrl = URL.createObjectURL(file);
+  S.fileName = file.name || 'Video'; S.loaded = false; S.dur = 10; S.start = 0; S.end = 10;
+  vid.pause(); bgm.pause(); playBtn.textContent = '▶';
+
+  document.getElementById('homeScreen').style.display = 'none';
+  document.getElementById('editorScreen').style.display = 'flex';
+  editorActive = true;
+  setRatio(S.ratio);
+  openTab('trim', document.querySelector('.dock-btn'));
+  document.getElementById('clipLabel').textContent = '🎬 Loading ' + S.fileName.slice(0,16) + '...';
+
+  vid.onloadedmetadata = () => {
+    S.dur = (vid.duration && isFinite(vid.duration)) ? vid.duration : 10;
+    S.start = 0; S.end = S.dur; seekBar.max = S.dur;
+    if(pendingPreset){ S.filter = pendingPreset.f; S.fx = pendingPreset.x; pendingPreset = null; }
+    updateTimelineUI();
+    openTab('trim', document.querySelector('.dock-btn'));
+    try { vid.currentTime = Math.min(0.05, S.dur / 2); } catch(_){}
+  };
+  vid.onloadeddata = vid.oncanplay = () => {
+    S.loaded = true;
+    document.getElementById('clipLabel').textContent = '🎬 ' + S.fileName.slice(0,16) + ' • ' + fmt(S.dur);
+    updateTimelineUI();
+  };
+  vid.onerror = () => alert('Video open nahi ho payi. Kripya Chrome browser me MP4 video chunen.');
+
+  vid.src = currentVidUrl;
+  vid.load();
+  if(!loopRunning){ loopRunning = true; requestAnimationFrame(renderLoop); }
+};
+
+document.getElementById('audInput').onchange = e => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  bgm.src = URL.createObjectURL(f); bgm.load();
+  S.bgmName = f.name.slice(0,18);
+  document.getElementById('audTrackBar').style.display = 'block';
+  document.getElementById('audClipLabel').textContent = '🎵 ' + S.bgmName;
+  openTab('audio');
+};
+
+function goHome(){
+  editorActive = false; vid.pause(); bgm.pause(); playBtn.textContent='▶';
+  document.getElementById('editorScreen').style.display='none';
+  document.getElementById('homeScreen').style.display='flex';
+}
+
+function fmt(t){ if(!isFinite(t))t=0; const m=Math.floor(t/60), s=Math.floor(t%60); return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+
+function updateTimelineUI(){
+  const d = Math.max(0.1, S.dur);
+  document.getElementById('tlRuler').innerHTML = `<span>00:00</span><span>${fmt(d/2)}</span><span>${fmt(d)}</span>`;
+  vidClipBar.style.left = ((S.start / d) * 100) + '%';
+  vidClipBar.style.width = Math.max(4, ((S.end - S.start) / d) * 100) + '%';
+  tlHead.style.left = Math.min(100, Math.max(0, (vid.currentTime / d) * 100)) + '%';
+  document.getElementById('txtTrackBar').style.display = S.items.length ? 'block' : 'none';
+  if(S.items.length) document.getElementById('txtClipLabel').textContent = '🔤 ' + S.items.map(i=>i.txt).join(' • ').slice(0,26);
+}
+
+function togglePlay(){
+  initAudio();
+  if(vid.paused){
+    if(vid.currentTime >= S.end || vid.currentTime < S.start) vid.currentTime = S.start;
+    vid.playbackRate = S.speed; vid.play().catch(()=>{});
+    if(bgm.src){ bgm.currentTime = Math.max(0, vid.currentTime - S.start); bgm.play().catch(()=>{}); }
+    playBtn.textContent = '⏸';
+  } else { vid.pause(); bgm.pause(); playBtn.textContent = '▶'; }
+}
+
+seekBar.oninput = () => { vid.currentTime = +seekBar.value; updateTimelineUI(); };
+
+let tlScrub = false;
+function scrubTimeline(e){
+  const r = tlWrap.getBoundingClientRect(), cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const pct = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+  vid.currentTime = pct * S.dur; seekBar.value = vid.currentTime; updateTimelineUI();
+}
+tlWrap.addEventListener('pointerdown', e => { tlScrub = true; scrubTimeline(e); });
+window.addEventListener('pointermove', e => { if(tlScrub) scrubTimeline(e); });
+window.addEventListener('pointerup', () => tlScrub = false);
+
+function setRatio(r){
+  S.ratio = r;
+  const map = {'9:16':[720,1280],'16:9':[1280,720],'1:1':[900,900],'4:5':[800,1000]};
+  [cv.width, cv.height] = map[r];
+}
+  function renderLoop(){
+  if(!editorActive){ loopRunning = false; return; }
+  if(!vid.paused && vid.currentTime >= S.end){
+    if(!isExporting){ vid.currentTime = S.start; if(bgm.src) bgm.currentTime = 0; }
+  }
+  seekBar.max = S.dur; seekBar.value = vid.currentTime;
+  timeTxt.textContent = `${fmt(vid.currentTime)} / ${fmt(S.dur)}`;
+  tlHead.style.left = Math.min(100, Math.max(0, (vid.currentTime / Math.max(0.1, S.dur)) * 100)) + '%';
+
+  const W = cv.width, H = cv.height, t = vid.currentTime;
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+
+  if(vid.readyState >= 2 && vid.videoWidth > 0){
+    S.loaded = true;
+    ctx.save();
+    let ox = 0, oy = 0, ez = 1;
+    if(S.fx === 'shake'){ ox = (Math.random()-0.5)*22; oy = (Math.random()-0.5)*22; ez = 1.06; }
+    if(S.fx === 'zoom'){ ez = 1 + 0.12 * Math.abs(Math.sin(t*5)); }
+    try { ctx.filter = `${FILTERS[S.filter]||''} brightness(${S.bri}%) contrast(${S.con}%) saturate(${S.sat}%)`.trim(); } catch(_){}
+
+    ctx.translate(W/2 + ox, H/2 + oy);
+    ctx.rotate(S.rot * Math.PI / 180);
+    ctx.scale((S.flip?-1:1)*S.zoom*ez, S.zoom*ez);
+
+    const vr = vid.videoWidth / vid.videoHeight, cr = W / H;
+    let dw = W, dh = H;
+    if(S.fillMode){ if(vr > cr){ dh = H; dw = H * vr; } else { dw = W; dh = W / vr; } }
+    else { if(vr > cr){ dw = W; dh = W / vr; } else { dh = H; dw = H * vr; } }
+
+    ctx.drawImage(vid, -dw/2, -dh/2, dw, dh);
+    if(S.fx === 'glitch' && Math.sin(t*18) > 0.2){
+      ctx.globalAlpha = 0.45; ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(vid, -dw/2 + 12, -dh/2 - 4, dw, dh);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#9ca3af'; ctx.font = '700 30px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Loading Video...', W/2, H/2 - 12);
+    ctx.font = '500 20px system-ui';
+    ctx.fillText('Agar na khule toh ▶ Play dabao', W/2, H/2 + 28);
+  }
+
+  if(S.fx === 'flash' && Math.sin(t*14) > 0.75){ ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.fillRect(0,0,W,H); }
+  if(S.fx === 'cinema'){ const bh = H*0.1; ctx.fillStyle='#000'; ctx.fillRect(0,0,W,bh); ctx.fillRect(0,H-bh,W,bh); }
+
+  S.items.forEach((it, idx) => {
+    ctx.save();
+    ctx.font = `800 ${it.size}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if(it.bg){
+      const m = ctx.measureText(it.txt).width + 26;
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      ctx.fillRect(it.x - m/2, it.y - it.size*0.65, m, it.size*1.3);
+    }
+    ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10;
+    ctx.fillStyle = it.color; ctx.fillText(it.txt, it.x, it.y);
+    if(idx === S.sel && !isExporting){
+      const w = ctx.measureText(it.txt).width + 32;
+      ctx.strokeStyle = '#00f2fe'; ctx.lineWidth = 3;
+      ctx.strokeRect(it.x - w/2, it.y - it.size*0.7, w, it.size*1.4);
+    }
+    ctx.restore();
+  });
+
+  requestAnimationFrame(renderLoop);
+}
+
+function getPos(e){
+  const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+  return { x:(p.clientX - r.left)*(cv.width/r.width), y:(p.clientY - r.top)*(cv.height/r.height) };
+}
+cv.addEventListener('pointerdown', e => {
+  const p = getPos(e); S.sel = -1;
+  for(let i=S.items.length-1;i>=0;i--){
+    const it = S.items[i];
+    if(Math.abs(p.x - it.x) < 180 && Math.abs(p.y - it.y) < it.size){ S.sel = i; S.dragging = true; break; }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if(!S.dragging || S.sel < 0) return;
+  const p = getPos(e); S.items[S.sel].x = p.x; S.items[S.sel].y = p.y;
+});
+window.addEventListener('pointerup', () => S.dragging = false);
+
+function openTab(tab, btn){
+  if(btn){ document.querySelectorAll('.dock-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+  if(tab === 'trim'){
+    panel.innerHTML = `
+      <div class="ctrl-row"><span>Start ${S.start.toFixed(1)}s</span><input type="range" min="0" max="${S.dur}" step="0.1" value="${S.start}" oninput="S.start=Math.min(+this.value,S.end-0.3);vid.currentTime=S.start;updateTimelineUI();openTab('trim')"></div>
+      <div class="ctrl-row"><span>End ${S.end.toFixed(1)}s</span><input type="range" min="0" max="${S.dur}" step="0.1" value="${S.end}" oninput="S.end=Math.max(+this.value,S.start+0.3);updateTimelineUI();openTab('trim')"></div>
+      <div class="chips">
+        <button class="chip" onclick="S.rot=(S.rot+90)%360">🔄 Rotate 90°</button>
+        <button class="chip ${S.flip?'active':''}" onclick="S.flip=!S.flip;openTab('trim')">🪞 Mirror</button>
+        <button class="chip" onclick="S.zoom=S.zoom===1?1.35:1;openTab('trim')">🔍 Zoom ${S.zoom}x</button>
+      </div>`;
+  } else if(tab === 'ratio'){
+    panel.innerHTML = `<div class="chips">${['9:16','16:9','1:1','4:5'].map(r=>`<button class="chip ${S.ratio===r?'active':''}" onclick="setRatio('${r}');openTab('ratio')">${r}</button>`).join('')}<button class="chip ${S.fillMode?'active':''}" onclick="S.fillMode=!S.fillMode;openTab('ratio')">${S.fillMode?'Fill Screen':'Fit Video'}</button></div>`;
+  } else if(tab === 'speed'){
+    panel.innerHTML = `<div class="chips">${[0.25,0.5,1,1.5,2,3].map(s=>`<button class="chip ${S.speed===s?'active':''}" onclick="S.speed=${s};vid.playbackRate=${s};openTab('speed')">${s}x</button>`).join('')}</div>`;
+  } else if(tab === 'fx'){
+    const fxs = [['none','None'],['shake','🔥 Shake'],['glitch','⚡ Glitch'],['zoom','💓 Beat Zoom'],['flash','✨ Flash'],['cinema','🎬 Cinema Bar']];
+    panel.innerHTML = `<div class="chips">${fxs.map(([k,n])=>`<button class="chip ${S.fx===k?'active':''}" onclick="S.fx='${k}';openTab('fx')">${n}</button>`).join('')}</div>`;
+  } else if(tab === 'filter'){
+    panel.innerHTML = `<div class="chips">${Object.keys(FILTERS).map(f=>`<button class="chip ${S.filter===f?'active':''}" onclick="S.filter='${f}';openTab('filter')">${f}</button>`).join('')}</div>`;
+  } else if(tab === 'adjust'){
+    panel.innerHTML = `
+      <div class="ctrl-row"><span>Bright</span><input type="range" min="50" max="160" value="${S.bri}" oninput="S.bri=+this.value"></div>
+      <div class="ctrl-row"><span>Contrast</span><input type="range" min="50" max="170" value="${S.con}" oninput="S.con=+this.value"></div>
+      <div class="ctrl-row"><span>Saturate</span><input type="range" min="0" max="200" value="${S.sat}" oninput="S.sat=+this.value"></div>`;
+  } else if(tab === 'text'){
+    panel.innerHTML = `
+      <div class="chips" style="margin-bottom:6px">
+        <button class="chip active" onclick="openTextModal()">+ Add Text</button>
+        ${['#ffffff','#00f2fe','#ffd700','#fe2c55','#22c55e'].map(c=>`<button class="chip" style="background:${c};color:#000" onclick="if(S.sel>=0)S.items[S.sel].color='${c}'">A</button>`).join('')}
+        <button class="chip" onclick="if(S.sel>=0)S.items[S.sel].bg=!S.items[S.sel].bg">Box BG</button>
+        <button class="chip" style="color:#ff5555" onclick="if(S.sel>=0){S.items.splice(S.sel,1);S.sel=-1;updateTimelineUI();openTab('text')}">🗑 Delete</button>
+      </div>
+      <div class="ctrl-row"><span>Text Size</span><input type="range" min="30" max="130" value="${S.sel>=0?S.items[S.sel].size:64}" oninput="if(S.sel>=0)S.items[S.sel].size=+this.value"></div>`;
+  } else if(tab === 'sticker'){
+    panel.innerHTML = `<div class="chips">${['🔥','💯','⚡','👑','❤️','😂','✨','🎬','🚀'].map(e=>`<button class="chip" style="font-size:18px" onclick="S.items.push({txt:'${e}',x:cv.width/2,y:cv.height/2,size:90,color:'#fff',bg:false});S.sel=S.items.length-1;updateTimelineUI()">${e}</button>`).join('')}</div>`;
+  } else if(tab === 'audio'){
+    panel.innerHTML = `
+      <div class="chips" style="margin-bottom:6px">
+        <label for="audInput" class="chip active">🎵 ${S.bgmName || 'Add Music MP3'}</label>
+        ${S.bgmName?`<button class="chip" onclick="bgm.src='';S.bgmName='';document.getElementById('audTrackBar').style.display='none';openTab('audio')">Remove</button>`:''}
+      </div>
+      <div class="ctrl-row"><span>Video Vol</span><input type="range" min="0" max="1" step="0.05" value="${S.vidVol}" oninput="S.vidVol=+this.value;if(vGain)vGain.gain.value=S.vidVol"></div>
+      <div class="ctrl-row"><span>Music Vol</span><input type="range" min="0" max="1" step="0.05" value="${S.bgmVol}" oninput="S.bgmVol=+this.value;if(bGain)bGain.gain.value=S.bgmVol"></div>`;
+  }
+}
+
+function openTextModal(){ document.getElementById('textModal').style.display='flex'; document.getElementById('textInp').value=''; setTimeout(()=>document.getElementById('textInp').focus(),100); }
+function closeTextModal(){ document.getElementById('textModal').style.display='none'; }
+function confirmAddText(){
+  const t = document.getElementById('textInp').value.trim();
+  if(t){ S.items.push({txt:t, x:cv.width/2, y:cv.height/2, size:64, color:'#ffffff', bg:true}); S.sel = S.items.length-1; updateTimelineUI(); openTab('text'); }
+  closeTextModal();
+}
+
+let aCtx, vGain, bGain, destStream, isExporting = false;
+function initAudio(){
+  try {
+    if(!aCtx){
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      aCtx = new AC(); destStream = aCtx.createMediaStreamDestination();
+      const vSrc = aCtx.createMediaElementSource(vid), bSrc = aCtx.createMediaElementSource(bgm);
+      vGain = aCtx.createGain(); bGain = aCtx.createGain();
+      vGain.gain.value = S.vidVol; bGain.gain.value = S.bgmVol;
+      vSrc.connect(vGain); vGain.connect(aCtx.destination); vGain.connect(destStream);
+      bSrc.connect(bGain); bGain.connect(aCtx.destination); bGain.connect(destStream);
+    }
+    if(aCtx.state === 'suspended') aCtx.resume();
+  } catch(_){}
+}
+
+function exportVideo(){
+  if(isExporting) return;
+  try {
+    initAudio(); isExporting = true; S.sel = -1;
+    document.getElementById('expModal').style.display = 'flex';
+    vid.pause(); bgm.pause(); vid.currentTime = S.start; vid.playbackRate = S.speed;
+    if(bgm.src) bgm.currentTime = 0;
+
+    const stream = cv.captureStream(30);
+    if(destStream) destStream.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    const types = ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    const rec = mime ? new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:5000000}) : new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      isExporting = false; document.getElementById('expModal').style.display = 'none';
+      const blob = new Blob(chunks, {type: mime || 'video/mp4'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `BezoneX_Pro_${Date.now()}.${(mime||'').includes('webm')?'webm':'mp4'}`;
+      a.click();
+    };
+    rec.start(); vid.play(); if(bgm.src) bgm.play();
+    const iv = setInterval(() => {
+      const pct = Math.min(100, Math.round(((vid.currentTime - S.start) / Math.max(0.2, S.end - S.start)) * 100));
+      document.getElementById('progFill').style.width = pct + '%';
+      document.getElementById('progTxt').textContent = pct + '%';
+      if(vid.currentTime >= S.end || vid.ended || !isExporting){
+        clearInterval(iv); vid.pause(); bgm.pause(); if(rec.state !== 'inactive') rec.stop();
+      }
+    }, 150);
+  } catch(err){
+    isExporting = false; document.getElementById('expModal').style.display = 'none';
+    alert('Export ke liye app ko Chrome browser me kholen!');
+  }
+}
+</script>
+</body>
+</html>
